@@ -62,7 +62,7 @@
     stars: [],
     deck: [],
     cursor: 0,
-    pinned: null,
+    pinned: [],
     mouse: { x: -999, y: -999 },
     time: 0,
     lastSpawn: 0,
@@ -590,28 +590,23 @@
   canvas.addEventListener('pointerdown', (e) => {
     const b = hit(e.clientX, e.clientY);
     if (!b) {
-      if (state.pinned) {
-        state.pinned.pinned = false;
-        state.pinned.life = state.pinned.age + CFG.pinGrace;
-        state.pinned = null;
-      }
       return;
     }
-    if (b === state.pinned) {
+    if (state.pinned.includes(b)) {
       b.pinned = false;
       b.life = b.age + CFG.pinGrace;
-      state.pinned = null;
+
+      const index = state.pinned.indexOf(b);
+      if (index !== -1) {
+        state.pinned.splice(index, 1);
+      }
       hintEl.classList.add('faded');
       return;
-    }
-    if (state.pinned) {
-      state.pinned.pinned = false;
-      state.pinned.life = state.pinned.age + CFG.pinGrace;
     }
     b.pinned = true;
     b.vx = 0;
     b.vy = 0;
-    state.pinned = b;
+    state.pinned = [...state.pinned, b];
     hintEl.classList.add('faded');
   });
 
